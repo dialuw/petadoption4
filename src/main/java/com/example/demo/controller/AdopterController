@@ -1,0 +1,47 @@
+package com.example.demo.controller;
+
+import com.example.demo.model.Adopter;
+import com.example.demo.service.AdopterService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/adopters")
+public class AdopterController {
+
+    private final AdopterService adopterService;
+
+    public AdopterController(AdopterService adopterService) {
+        this.adopterService = adopterService;
+    }
+
+    @GetMapping
+    public ResponseEntity<List<Adopter>> getAllAdopters() {
+        return ResponseEntity.ok(adopterService.getAllAdopters());
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<Adopter> getAdopterById(@PathVariable Long id) {
+        return ResponseEntity.ok(adopterService.getAdopterById(id));
+    }
+
+    @PostMapping
+    public ResponseEntity<Adopter> addAdopter(@RequestBody Adopter adopter) {
+        Adopter saved = adopterService.addAdopter(adopter);
+        return ResponseEntity.status(HttpStatus.CREATED).body(saved);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<Adopter> updateAdopter(@PathVariable Long id, @RequestBody Adopter adopter) {
+        return ResponseEntity.ok(adopterService.updateAdopter(id, adopter));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteAdopter(@PathVariable Long id) {
+        adopterService.deleteAdopter(id);
+        return ResponseEntity.noContent().build();
+    }
+}

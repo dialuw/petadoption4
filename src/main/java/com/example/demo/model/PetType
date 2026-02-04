@@ -1,0 +1,12 @@
+package com.example.demo.model;
+
+public enum PetType {
+    DOG,       // собака
+    CAT,       // кошка
+    BIRD,      // птица
+    RABBIT,    // кролик
+    HAMSTER,   // хомяк
+    FISH,      // рыба
+    REPTILE,   // рептилия
+    OTHER      // другой
+}

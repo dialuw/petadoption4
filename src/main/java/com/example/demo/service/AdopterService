@@ -1,0 +1,46 @@
+package com.example.demo.service;
+
+import com.example.demo.model.Adopter;
+import com.example.demo.repository.AdopterRepository;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+public class AdopterService {
+
+    private final AdopterRepository adopterRepository;
+
+    public AdopterService(AdopterRepository adopterRepository) {
+        this.adopterRepository = adopterRepository;
+    }
+
+    public List<Adopter> getAllAdopters() {
+        return adopterRepository.findAll();
+    }
+
+    public Adopter getAdopterById(Long id) {
+        return adopterRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Усыновитель не найден"));
+    }
+
+    public Adopter addAdopter(Adopter adopter) {
+        // Проверяем, нет ли уже такого email
+        if (adopterRepository.findByEmail(adopter.getEmail()) != null) {
+            throw new RuntimeException("Email уже используется");
+        }
+        return adopterRepository.save(adopter);
+    }
+
+    public Adopter updateAdopter(Long id, Adopter updatedAdopter) {
+        Adopter existing = getAdopterById(id);
+        existing.setFullName(updatedAdopter.getFullName());
+        existing.setPhone(updatedAdopter.getPhone());
+        existing.setAddress(updatedAdopter.getAddress());
+        return adopterRepository.save(existing);
+    }
+
+    public void deleteAdopter(Long id) {
+        adopterRepository.deleteById(id);
+    }
+}

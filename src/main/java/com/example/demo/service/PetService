@@ -1,0 +1,90 @@
+package com.example.demo.service;
+
+import com.example.demo.model.Pet;
+import com.example.demo.model.PetType;
+import com.example.demo.repository.PetRepository;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+public class PetService {
+
+    private final PetRepository petRepository;
+
+    public PetService(PetRepository petRepository) {
+        this.petRepository = petRepository;
+    }
+
+    // 1. Получить всех питомцев
+    public List<Pet> getAllPets() {
+        return petRepository.findAll();
+    }
+
+    // 2. Получить питомца по ID
+    public Pet getPetById(Long id) {
+        return petRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Питомец не найден с ID: " + id));
+    }
+
+    // 3. Получить доступных для усыновления
+    public List<Pet> getAvailablePets() {
+        return petRepository.findByAdoptedFalse();
+    }
+
+    // 4. Получить питомцев по типу
+    public List<Pet> getPetsByType(String type) {
+        try {
+            PetType petType = PetType.valueOf(type.toUpperCase());
+            return petRepository.findByType(petType);
+        } catch (IllegalArgumentException e) {
+            throw new RuntimeException("Неверный тип питомца: " + type);
+        }
+    }
+
+    // 5. Добавить нового питомца
+    public Pet addPet(Pet pet) {
+        return petRepository.save(pet);
+    }
+
+    // 6. Обновить информацию о питомце
+    public Pet updatePet(Long id, Pet updatedPet) {
+        Pet existingPet = getPetById(id);
+
+        existingPet.setName(updatedPet.getName());
+        existingPet.setBreed(updatedPet.getBreed());
+        existingPet.setAge(updatedPet.getAge());
+        existingPet.setType(updatedPet.getType());
+        existingPet.setVaccinated(updatedPet.isVaccinated());
+
+        return petRepository.save(existingPet);
+    }
+
+    // 7. Усыновить питомца
+    public Pet adoptPet(Long id) {
+        Pet pet = getPetById(id);
+        if (pet.isAdopted()) {
+            throw new RuntimeException("Питомец уже усыновлен!");
+        }
+        pet.setAdopted(true);
+        return petRepository.save(pet);
+    }
+
+    // 8. Удалить питомца
+    public void deletePet(Long id) {
+        Pet pet = getPetById(id);
+        petRepository.delete(pet);
+    }
+
+    // 9. Поиск по породе
+    public List<Pet> searchByBreed(String breed) {
+        return petRepository.findByBreedContainingIgnoreCase(breed);
+    }
+
+    // 10. Пометить как привитого
+    public Pet vaccinatePet(Long id) {
+        Pet pet = getPetById(id);
+        pet.setVaccinated(true);
+        return petRepository.save(pet);
+    }
+}

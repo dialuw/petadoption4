@@ -1,0 +1,24 @@
+package com.example.demo.repository;
+
+import com.example.demo.model.Pet;
+import com.example.demo.model.PetType;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+
+@Repository
+public interface PetRepository extends JpaRepository<Pet, Long> {
+
+    // Находим всех непристроенных питомцев
+    List<Pet> findByAdoptedFalse();
+
+    // Находим по типу
+    List<Pet> findByType(PetType type);
+
+    // Находим непристроенных по типу
+    List<Pet> findByTypeAndAdoptedFalse(PetType type);
+
+    // Находим по породе
+    List<Pet> findByBreedContainingIgnoreCase(String breed);
+}
